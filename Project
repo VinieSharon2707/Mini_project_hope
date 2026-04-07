@@ -1,0 +1,188 @@
+import java.util.Scanner;
+
+// Interface
+interface WalletOperations {
+    void addMoney(double amount);
+    void sendMoney(Wallet receiver, double amount);
+    double checkBalance();
+}
+
+// Transaction Class
+class Transaction {
+    String type;
+    double amount;
+
+    Transaction(String type, double amount) {
+        this.type = type;
+        this.amount = amount;
+    }
+
+    void display() {
+        System.out.println(type + " : ₹" + amount);
+    }
+}
+
+// Abstract Wallet
+abstract class Wallet implements WalletOperations {
+    double balance;
+    Transaction[] transactions = new Transaction[10];
+    int index = 0;
+
+    public Wallet(double balance) {
+        this.balance = balance;
+    }
+
+    void addTransaction(String type, double amount) {
+        if (index < transactions.length) {
+            transactions[index] = new Transaction(type, amount);
+            index++;
+        }
+    }
+
+    public double checkBalance() {
+        return balance;
+    }
+
+    void showTransactions() {
+        for (int i = 0; i < index; i++) {
+            transactions[i].display();
+        }
+    }
+}
+
+// Basic Wallet
+class BasicWallet extends Wallet {
+    public BasicWallet(double balance) {
+        super(balance);
+    }
+
+    public void addMoney(double amount) {
+        if (amount > 0) {
+            balance = balance + amount;
+            addTransaction("Added", amount);
+            System.out.println("Money added!");
+        }
+    }
+
+    // Overloading
+    public void addMoney(int amount) {
+        addMoney((double) amount);
+    }
+
+    public void sendMoney(Wallet receiver, double amount) {
+        if (amount > 0 && balance >= amount) {
+            balance = balance - amount;
+            receiver.balance = receiver.balance + amount;
+            
+
+            addTransaction("Sent", amount);
+            receiver.addTransaction("Received", amount);
+
+            System.out.println("Money sent!");
+        } else {
+            System.out.println("Transaction failed!");
+        }
+    }
+}
+
+// User Class (ONLY for login)
+class User {
+    String name;
+    int pin;
+
+    public User(String name, int pin) {
+        this.name = name;
+        this.pin = pin;
+    }
+
+    public boolean validatePin(int inputPin) {
+        return this.pin == inputPin;
+    }
+}
+
+// Main Class
+public class DigitalWalletApp {
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        User user1 = new User("Vinie", 1234);
+
+        Wallet wallet1 = new BasicWallet(1000);
+        Wallet wallet2 = new BasicWallet(500);
+
+        System.out.print("Enter PIN: ");
+        int pin = sc.nextInt();
+
+        if (user1.validatePin(pin)) {
+            System.out.println("Access Granted");
+
+            while (true) {
+                System.out.println("\n1.Add  2.Send  3.Balance  4.History  5.Exit");
+                int choice = sc.nextInt();
+
+                if (choice == 1) {
+                    System.out.print("Amount: ");
+                    int amt = sc.nextInt();
+                    wallet1.addMoney(amt);
+                }
+
+                else if (choice == 2) {
+                    System.out.print("Amount: ");
+                    double amt = sc.nextDouble();
+                    wallet1.sendMoney(wallet2, amt);
+                }
+
+                else if (choice == 3) {
+                    System.out.println("Balance: ₹" + wallet1.checkBalance());
+                }
+
+                else if (choice == 4) {
+                    wallet1.showTransactions();
+                }
+
+                else if (choice == 5) {
+                    break;
+                }
+
+                else {
+                    System.out.println("Invalid choice");
+                }
+            }
+        } else {
+            System.out.println("Wrong PIN!");
+        }
+    }
+OUTPUT:
+Enter PIN: 1234
+Access Granted
+
+1.Add  2.Send  3.Balance  4.History  5.Exit
+1
+Amount: 100000
+Money added!
+
+1.Add  2.Send  3.Balance  4.History  5.Exit
+2
+Amount: 100 
+Money sent!
+
+1.Add  2.Send  3.Balance  4.History  5.Exit
+3
+Balance: ₹100900.0
+
+1.Add  2.Send  3.Balance  4.History  5.Exit
+2
+Amount: 800
+Money sent!
+
+1.Add  2.Send  3.Balance  4.History  5.Exit
+4
+Added : ₹100000.0
+Sent : ₹100.0
+Sent : ₹800.0
+
+1.Add  2.Send  3.Balance  4.History  5.Exit
+over
+
+}
