@@ -153,6 +153,8 @@ public class DigitalWalletApp {
             System.out.println("Wrong PIN!");
         }
     }
+}
+
 OUTPUT:
 Enter PIN: 1234
 Access Granted
@@ -185,4 +187,4 @@ Sent : ₹800.0
 1.Add  2.Send  3.Balance  4.History  5.Exit
 over
 
-}
+
